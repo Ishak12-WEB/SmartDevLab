@@ -1,0 +1,45 @@
+classDiagram
+    direction TB
+
+    class Observer {
+        +update(event) void
+    }
+
+    class Subject {
+        +Array observers
+        +attach(observer) void
+        +detach(observer) void
+        +notify(event) void
+    }
+
+    class ResourceAvailabilityMonitor {
+        +publish(resource, releasedBy, reason) ResourceEvent
+    }
+
+    class ResourceEvent {
+        +Resource resource
+        +string releasedBy
+        +string reason
+        +string timestamp
+    }
+
+    class AvailableResourceObserver {
+        +Function onResourceFree
+        +update(event) void
+    }
+
+    class SmartDevLabPlatform {
+        +_notifyAllStudents(text, level) void
+        +_announceResourceFree(resource, releasedBy, reason) void
+    }
+
+    Subject <|-- ResourceAvailabilityMonitor
+    Observer <|-- AvailableResourceObserver
+
+    ResourceAvailabilityMonitor o-- "0..*" Observer : notifie
+    ResourceAvailabilityMonitor ..> ResourceEvent : cree
+    AvailableResourceObserver ..> ResourceEvent : recoit
+    AvailableResourceObserver ..> SmartDevLabPlatform : transmet
+
+    note for ResourceAvailabilityMonitor "Publie a chaque liberation du materiel"
+    note for AvailableResourceObserver "Notifie TOUS les etudiants : ressource de nouveau libre"

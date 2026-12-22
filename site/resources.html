@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartDevLab — Resources (Factory Pattern)</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="js/patterns/observer.js"></script>
+  <script defer src="js/patterns/factory.js"></script>
+  <script defer src="js/patterns/decorator.js"></script>
+  <script defer src="js/patterns/state.js"></script>
+  <script defer src="js/models/users.js"></script>
+  <script defer src="js/core/platform.js"></script>
+  <script defer src="js/core/shared.js"></script>
+  <script defer src="js/pages/resources.js"></script>
+</head>
+<body>
+  <header id="app-header" class="topbar"></header>
+
+  <main class="container">
+    <section class="pattern-banner banner-factory">
+      <h2>Lab Hardware <span class="tag tag-factory">Factory Pattern</span></h2>
+      <p class="muted">
+        <code>ComputeFactory</code> creates GPU/IoT nodes and <code>MobileFactory</code> creates VR/Sensor locker gear behind one shared <code>Resource</code> interface.
+      </p>
+    </section>
+
+    <div id="page-feedback" class="feedback"></div>
+
+    <section class="card">
+      <div class="card-title"><strong>Create New Resource via Factory</strong></div>
+      <form id="factory-form" class="row">
+        <select id="factory-type">
+          <option value="compute">ComputeFactory (GPU / IoT)</option>
+          <option value="mobile">MobileFactory (VR / Smart Locker)</option>
+        </select>
+        <input id="factory-name" type="text" placeholder="Resource name (e.g. GPU Node H100)" style="flex:1; min-width:180px;" required />
+        <input id="factory-detail" type="text" placeholder="Specs or Locker ID (optional)" style="flex:1; min-width:160px;" />
+        <button type="submit" class="btn btn-primary">+ Create</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="card-title"><strong>Student Quota &amp; Unblock (Administrator)</strong></div>
+      <div class="row">
+        <select id="admin-student-select" style="flex:1; min-width:180px;"></select>
+        <input id="admin-quota-hours" type="number" min="1" max="50" value="10" style="width:80px;" />
+        <button id="btn-unblock-student" type="button" class="btn btn-accent">Unblock &amp; +Quota</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title"><strong>Available Lab Hardware</strong></div>
+      <div id="resources-list" class="stack"></div>
+    </section>
+  </main>
+</body>
+</html>

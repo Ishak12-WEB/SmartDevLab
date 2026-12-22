@@ -1,0 +1,856 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<title>SmartDevLab — Rapport de projet</title>
+<style>
+  :root{
+    --ink:#1b2430; --muted:#5c6b7a; --line:#dde3ea; --accent:#2f5fd0;
+    --soft:#f4f7fb; --code:#f2f4f7; --warn:#fff6e5;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; color:var(--ink);
+    font-family:"Segoe UI", Calibri, system-ui, sans-serif;
+    font-size:15px; line-height:1.62; background:#fff;
+  }
+  .page{max-width:920px; margin:0 auto; padding:0 34px 60px}
+
+  /* ---------- cover ---------- */
+  .cover{
+    min-height:96vh; display:flex; flex-direction:column; justify-content:center;
+    text-align:center; padding:40px 0 20px;
+  }
+  .cover .kicker{letter-spacing:.22em; font-size:12px; color:var(--muted); text-transform:uppercase}
+  .cover h1{font-size:46px; margin:10px 0 6px; letter-spacing:-.5px}
+  .cover h2{font-size:19px; font-weight:500; color:var(--muted); margin:0 0 34px}
+  .cover .rule{width:90px; height:4px; background:var(--accent); margin:0 auto 34px; border-radius:2px}
+  .cover .meta{display:inline-block; text-align:left; font-size:14px; color:var(--muted); line-height:2}
+  .cover .meta b{color:var(--ink)}
+  .cover .badges{margin-top:38px}
+  .badge{
+    display:inline-block; border:1px solid var(--line); background:var(--soft);
+    padding:6px 12px; border-radius:999px; font-size:12px; margin:4px; color:var(--muted);
+  }
+
+  /* ---------- headings ---------- */
+  h2.sec{
+    font-size:23px; margin:44px 0 4px; padding-bottom:8px;
+    border-bottom:2px solid var(--line);
+  }
+  h2.sec .num{color:var(--accent); margin-right:10px}
+  h3{font-size:17px; margin:26px 0 8px}
+  h4{font-size:15px; margin:18px 0 6px; color:var(--accent)}
+  p{margin:8px 0 12px}
+  ul,ol{margin:8px 0 14px 22px}
+  li{margin:4px 0}
+
+  /* ---------- components ---------- */
+  .lead{font-size:16px; color:var(--muted)}
+  .toc{background:var(--soft); border:1px solid var(--line); border-radius:10px; padding:18px 24px}
+  .toc ol{margin:6px 0 0 18px}
+  .toc a{color:var(--ink); text-decoration:none}
+  .toc a:hover{color:var(--accent)}
+
+  table{width:100%; border-collapse:collapse; margin:12px 0 18px; font-size:14px}
+  th,td{border:1px solid var(--line); padding:7px 10px; text-align:left; vertical-align:top}
+  th{background:var(--soft); font-weight:600}
+  td code, p code, li code{background:var(--code); padding:1px 5px; border-radius:4px; font-size:12.5px}
+
+  pre{
+    background:#1e2530; color:#e6edf3; padding:14px 16px; border-radius:8px;
+    overflow-x:auto; font-size:12.5px; line-height:1.55; margin:10px 0 16px;
+  }
+  pre code{background:none; padding:0; color:inherit; font-size:inherit}
+  .file-ref{font-size:12px; color:var(--muted); font-family:Consolas, monospace; margin-bottom:4px}
+
+  figure{margin:18px 0 22px; text-align:center}
+  figure img{max-width:100%; border:1px solid var(--line); border-radius:8px; background:#fff}
+  figcaption{font-size:12.5px; color:var(--muted); margin-top:8px}
+
+  .note{
+    border-left:4px solid var(--accent); background:var(--soft);
+    padding:10px 16px; margin:14px 0; border-radius:0 8px 8px 0; font-size:14px;
+  }
+  .warn{border-left-color:#d99a00; background:var(--warn)}
+  .kpis{display:flex; gap:12px; flex-wrap:wrap; margin:18px 0}
+  .kpi{flex:1 1 150px; border:1px solid var(--line); border-radius:10px; padding:12px 16px; background:var(--soft)}
+  .kpi b{display:block; font-size:22px; color:var(--accent); line-height:1.2}
+  .kpi span{font-size:12.5px; color:var(--muted)}
+
+  .flow{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:14px 0 20px}
+  .flow .box{border:1px solid var(--line); background:#fff; border-radius:8px; padding:8px 12px; font-size:13px}
+  .flow .arr{color:var(--muted)}
+
+  footer{margin-top:50px; padding-top:14px; border-top:1px solid var(--line); color:var(--muted); font-size:12px}
+
+  /* ---------- print ---------- */
+  @page{ size:A4; margin:11mm 12mm; }
+  @media print{
+    body{font-size:8.9pt; line-height:1.38; -webkit-print-color-adjust:exact; print-color-adjust:exact}
+    .page{max-width:none; padding:0}
+    .cover{min-height:auto; height:auto; page-break-after:always; padding-top:52mm}
+    h2.sec{font-size:15.5pt; margin:15px 0 4px; padding-bottom:4px; page-break-after:avoid}
+    h3{font-size:11.5pt; margin:10px 0 4px; page-break-after:avoid}
+    h4{font-size:9.8pt; margin:7px 0 3px; page-break-after:avoid}
+    p{margin:3px 0 6px}
+    .lead{font-size:9.5pt}
+    ul,ol{margin:3px 0 6px 18px}
+    li{margin:1px 0}
+    .toc{padding:10px 16px; margin-bottom:10px; page-break-inside:avoid}
+    .toc ol{columns:2; column-gap:24px; margin-top:4px}
+    .kpis{margin:8px 0; gap:8px}
+    .kpi{padding:7px 10px}
+    .kpi b{font-size:15pt}
+    .note{padding:6px 10px; margin:7px 0; font-size:8.6pt; page-break-inside:avoid}
+    .flow{margin:7px 0 10px; gap:5px}
+    .flow .box{padding:5px 8px; font-size:8.2pt}
+    table{font-size:8.2pt; margin:5px 0 9px}
+    th,td{padding:3.5px 6px}
+    tr{page-break-inside:avoid}
+    pre{padding:7px 10px; font-size:7.6pt; line-height:1.32; margin:4px 0 8px; page-break-inside:avoid}
+    figure{margin:6px 0 8px; page-break-inside:avoid}
+    figure img{max-width:100%; max-height:66mm; width:auto; height:auto}
+    figcaption{font-size:8pt; margin-top:3px}
+    .page-break{page-break-before:always}
+    footer{margin-top:14px; padding-top:8px; font-size:8pt}
+    a{color:inherit; text-decoration:none}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- ================= COUVERTURE ================= -->
+<section class="cover">
+  <div class="kicker">Rapport de projet — Génie logiciel</div>
+  <h1>SmartDevLab</h1>
+  <h2>Plateforme de réservation de matériel pédagogique<br>illustrant quatre patrons de conception</h2>
+  <div class="rule"></div>
+  <div class="meta">
+    <b>Module :</b> MCLDP — Modèles et Conception Logicielle<br>
+    <b>Réalisés par :</b> ZERKANE Ishak<br>
+    <span style="padding-left:104px;">DJELLAL Lotfi</span><br>
+    <b>Encadré par :</b> BOUKHALFA Kamel<br>
+    <b>Année universitaire :</b> 2026 / 2027<br>
+    <b>Date :</b> 6 décembre 2026<br>
+    <b>Version :</b> 1.0
+  </div>
+  <div class="badges">
+    <span class="badge">HTML / CSS / JavaScript</span>
+    <span class="badge">Sans dépendance</span>
+    <span class="badge">State</span>
+    <span class="badge">Factory Method</span>
+    <span class="badge">Observer</span>
+    <span class="badge">Decorator</span>
+  </div>
+</section>
+
+<!-- ================= SOMMAIRE ================= -->
+<section class="toc">
+  <strong>Sommaire</strong>
+  <ol>
+    <li><a href="#intro">Introduction et contexte</a></li>
+    <li><a href="#objectifs">Objectifs du projet</a></li>
+    <li><a href="#perimetre">Périmètre fonctionnel</a></li>
+    <li><a href="#archi">Architecture logicielle</a></li>
+    <li><a href="#donnees">Modèle de données</a></li>
+    <li><a href="#patterns">Les quatre patrons de conception</a></li>
+    <li><a href="#regles">Règles métier et contrôle d'accès</a></li>
+    <li><a href="#scenarios">Scénarios d'utilisation</a></li>
+    <li><a href="#validation">Validation et tests</a></li>
+    <li><a href="#limites">Limites et perspectives</a></li>
+    <li><a href="#conclusion">Conclusion</a></li>
+    <li><a href="#annexes">Annexes</a></li>
+  </ol>
+</section>
+
+<!-- ================= 1. INTRO ================= -->
+<h2 class="sec" id="intro"><span class="num">1.</span>Introduction et contexte</h2>
+
+<p class="lead">
+Un laboratoire d'intelligence artificielle partage un nombre limité de ressources coûteuses :
+nœuds GPU, clusters IoT et casques de réalité virtuelle. Sans outil de gestion, les étudiants se
+chevauchent sur les machines, les quotas ne sont pas respectés et les serveurs chauffent sans
+que personne n'intervienne.
+</p>
+
+<p>
+<strong>SmartDevLab</strong> est une application web qui simule ce laboratoire : elle permet de
+réserver une ressource pour un nombre d'heures donné, de déployer une session de calcul,
+de surveiller la température des nœuds et de gérer les quotas des étudiants. L'application
+sert également de <strong>support pédagogique</strong> : chaque fonctionnalité majeure est
+implémentée à l'aide d'un patron de conception classique, identifiable dans le code.
+</p>
+
+<div class="kpis">
+  <div class="kpi"><b>4</b><span>patrons implémentés</span></div>
+  <div class="kpi"><b>4</b><span>pages web</span></div>
+  <div class="kpi"><b>11</b><span>modules JavaScript</span></div>
+  <div class="kpi"><b>0</b><span>dépendance externe</span></div>
+</div>
+
+<div class="note">
+  <strong>Principe directeur :</strong> une seule logique métier, partagée par toutes les pages.
+  L'interface ne décide jamais : elle affiche et transmet les actions au moteur
+  <code>SmartDevLabPlatform</code>.
+</div>
+
+<!-- ================= 2. OBJECTIFS ================= -->
+<h2 class="sec" id="objectifs"><span class="num">2.</span>Objectifs du projet</h2>
+
+<h3>2.1 Objectif pédagogique</h3>
+<p>
+Démontrer, dans un cas concret et cohérent, quatre patrons de conception :
+<strong>State</strong> (cycle de vie d'une réservation), <strong>Factory Method</strong>
+(création du matériel), <strong>Observer</strong> (notification de disponibilité du matériel) et
+<strong>Decorator</strong> (options logicielles et coût).
+</p>
+
+<h3>2.2 Objectifs fonctionnels</h3>
+<ul>
+  <li>Authentification simulée par rôle (aucun mot de passe).</li>
+  <li>Réservation d'une ressource avec durée et options logicielles.</li>
+  <li>Calcul du coût en heures et décompte du quota de l'étudiant.</li>
+  <li>Déploiement d'une session SSH sur un nœud de calcul.</li>
+  <li>Simulation de température et réaction automatique en cas de surchauffe.</li>
+  <li>Gestion du matériel (création, isolation pour maintenance).</li>
+  <li>Administration des quotas (déblocage, ajout d'heures).</li>
+</ul>
+
+<h3>2.3 Objectifs techniques</h3>
+<ul>
+  <li>Aucune dépendance ni étape de build : HTML, CSS et JavaScript natifs.</li>
+  <li>Séparation stricte entre <em>pages</em>, <em>moteur</em>, <em>patrons</em> et <em>modèles</em>.</li>
+  <li>Persistance locale partagée entre les pages via <code>localStorage</code>.</li>
+  <li>Code lisible, commenté, organisé en modules chargés par <code>&lt;script&gt;</code>.</li>
+</ul>
+
+<h3>2.4 Non-objectifs</h3>
+<p>
+Le projet n'est pas un système de production : pas de serveur, pas d'authentification réelle,
+pas de base de données, pas de gestion de concurrence entre plusieurs navigateurs.
+</p>
+
+<!-- ================= 3. PERIMETRE ================= -->
+<h2 class="sec" id="perimetre"><span class="num">3.</span>Périmètre fonctionnel</h2>
+
+<h3>3.1 Les pages</h3>
+<table>
+  <tr><th>Page</th><th>Fichier</th><th>Rôle</th><th>Patron illustré</th></tr>
+  <tr><td>Réservations</td><td><code>index.html</code></td><td>Tableau de bord, formulaire de réservation, cycle de vie, notifications</td><td>State + Decorator + Observer</td></tr>
+  <tr><td>Matériel</td><td><code>resources.html</code></td><td>Liste du matériel, création, isolation maintenance</td><td>Factory Method</td></tr>
+  <tr><td>Température</td><td><code>monitor.html</code></td><td>Simulation de température et journal des événements</td><td>—</td></tr>
+  <tr><td>Terminal</td><td><code>terminal.html</code></td><td>Console de commandes sur le même moteur</td><td>—</td></tr>
+</table>
+
+<h3>3.2 Les rôles</h3>
+<table>
+  <tr><th>Action</th><th>Étudiant</th><th>Technicien</th><th>Administrateur</th></tr>
+  <tr><td>Réserver / déployer / scanner / rendre / annuler</td><td>ses propres réservations</td><td>—</td><td>—</td></tr>
+  <tr><td>Créer une ressource (Factory)</td><td>—</td><td>oui</td><td>oui</td></tr>
+  <tr><td>Simuler la température</td><td>—</td><td>oui</td><td>oui</td></tr>
+  <tr><td>Isoler / restaurer le matériel</td><td>—</td><td>oui</td><td>oui</td></tr>
+  <tr><td>Débloquer un étudiant / ajouter un quota</td><td>—</td><td>—</td><td>oui</td></tr>
+</table>
+
+<p>
+Les règles ne sont pas seulement affichées : elles sont vérifiées dans le moteur
+(<code>isStudent()</code>, <code>isStaff()</code>, <code>isAdmin()</code>,
+<code>ownsReservation()</code>). L'interface ne fait que refléter ces règles.
+</p>
+
+<!-- ================= 4. ARCHITECTURE ================= -->
+<h2 class="sec" id="archi"><span class="num">4.</span>Architecture logicielle</h2>
+
+<h3>4.1 Organisation en couches</h3>
+<div class="flow">
+  <div class="box">Pages HTML<br><small>affichage, formulaires</small></div>
+  <div class="arr">→</div>
+  <div class="box">js/pages/*.js<br><small>contrôleurs d'écran</small></div>
+  <div class="arr">→</div>
+  <div class="box">core/platform.js<br><small>moteur + règles</small></div>
+  <div class="arr">→</div>
+  <div class="box">patterns/*.js<br><small>State · Factory · Observer · Decorator</small></div>
+  <div class="arr">→</div>
+  <div class="box">localStorage<br><small>état partagé</small></div>
+</div>
+
+<p>
+Chaque page crée une instance de <code>SmartDevLabPlatform</code>, qui recharge l'état depuis
+<code>localStorage</code> (clé <code>smartdevlab_state_v2</code>). Toutes les actions passent par
+cette classe : ajouter une page ne demande aucune duplication de logique.
+</p>
+
+<h3>4.2 Arborescence</h3>
+<pre><code>site/
+├── index.html              Réservations (State + Decorator)
+├── resources.html          Matériel (Factory)
+├── monitor.html            Température (Observer)
+├── terminal.html           Console
+├── styles.css
+└── js/
+    ├── patterns/
+    │   ├── state.js        Reservation + 5 états
+    │   ├── factory.js      Resource, ComputeNode, MobileGear, fabriques
+    │   ├── observer.js     Subject, ResourceAvailabilityMonitor, AvailableResourceObserver
+    │   └── decorator.js    ComputeEnvironment + 3 décorateurs
+    ├── models/users.js     User, Student, Technician, Administrator
+    ├── core/
+    │   ├── platform.js     moteur, règles métier, persistance
+    │   └── shared.js       en-tête, aide UI, échappement HTML
+    └── pages/
+        ├── reservations.js
+        ├── resources.js
+        ├── monitor.js
+        └── terminal.js</code></pre>
+
+<h3>4.3 Répartition du code</h3>
+<table>
+  <tr><th>Module</th><th>Responsabilité</th></tr>
+  <tr><td><code>patterns/state.js</code></td><td>Cycle de vie d'une réservation, transitions et règles d'approbation.</td></tr>
+  <tr><td><code>patterns/factory.js</code></td><td>Création du matériel derrière l'interface <code>Resource</code>.</td></tr>
+  <tr><td><code>patterns/observer.js</code></td><td>Notification de disponibilité du matériel à tous les étudiants abonnés.</td></tr>
+  <tr><td><code>patterns/decorator.js</code></td><td>Empilement des options et calcul du coût horaire.</td></tr>
+  <tr><td><code>models/users.js</code></td><td>Utilisateurs fictifs et opérations sur le quota.</td></tr>
+  <tr><td><code>core/platform.js</code></td><td>Façade unique : réservation, déploiement, température, maintenance, quotas, persistance.</td></tr>
+  <tr><td><code>core/shared.js</code></td><td>Composants d'interface communs (barre d'utilisateur, messages, échappement).</td></tr>
+</table>
+
+<h3>4.4 Répartition des classes selon le modèle MVC</h3>
+<p>
+L'application suit une organisation <strong>MVC</strong> simple : le <strong>modèle</strong>
+contient les données, les règles métier et les quatre patrons ; la <strong>vue</strong> est
+constituée des pages HTML, des styles et du rendu du DOM ; le <strong>contrôleur</strong>
+écoute les événements de l'utilisateur, appelle le modèle, puis met la vue à jour.
+Aucune règle métier ne réside dans une page HTML.
+</p>
+
+<table>
+  <tr><th>Couche</th><th>Responsabilité</th><th>Classes / fichiers</th></tr>
+  <tr>
+    <td><strong>Modèle</strong></td>
+    <td>Données, règles métier et implémentation des patrons</td>
+    <td><code>models/users.js</code>, <code>patterns/*.js</code>, <code>core/platform.js</code></td>
+  </tr>
+  <tr>
+    <td><strong>Vue</strong></td>
+    <td>Structure HTML, styles et rendu du DOM</td>
+    <td><code>index.html</code>, <code>resources.html</code>, <code>monitor.html</code>, <code>terminal.html</code>, <code>styles.css</code>, <code>core/shared.js</code></td>
+  </tr>
+  <tr>
+    <td><strong>Contrôleur</strong></td>
+    <td>Écoute les événements, appelle le modèle, met la vue à jour</td>
+    <td><code>js/pages/reservations.js</code>, <code>resources.js</code>, <code>monitor.js</code>, <code>terminal.js</code></td>
+  </tr>
+</table>
+
+<figure>
+  <img src="class-diagrams/mvc.png" alt="Diagramme de classes MVC de l'application">
+  <figcaption>Figure 1 — Distribution des classes entre le modèle, le contrôleur et la vue.</figcaption>
+</figure>
+
+<!-- ================= 5. DONNEES ================= -->
+<h2 class="sec" id="donnees"><span class="num">5.</span>Modèle de données</h2>
+
+<h3>5.1 Utilisateurs</h3>
+<table>
+  <tr><th>Classe</th><th>Champs</th><th>Opérations</th></tr>
+  <tr><td><code>User</code></td><td><code>id</code>, <code>name</code>, <code>role</code></td><td>—</td></tr>
+  <tr><td><code>Student</code></td><td>+ <code>quotaHours</code>, <code>frozenHours</code>, <code>blocked</code></td><td><code>freezeHours</code>, <code>refundHours</code>, <code>consumeHours</code>, <code>applyLatePenalty</code></td></tr>
+  <tr><td><code>Technician</code></td><td>—</td><td>—</td></tr>
+  <tr><td><code>Administrator</code></td><td>—</td><td>—</td></tr>
+</table>
+
+<p>Jeu de données de démonstration :</p>
+<table>
+  <tr><th>Utilisateur</th><th>Rôle</th><th>Quota initial</th></tr>
+  <tr><td>Amine</td><td>Étudiant</td><td>20 h</td></tr>
+  <tr><td>Sara</td><td>Étudiante</td><td>14 h</td></tr>
+  <tr><td>Youssef</td><td>Étudiant</td><td>5 h (quota faible pour tester le rejet)</td></tr>
+  <tr><td>Karim, Leila</td><td>Techniciens</td><td>—</td></tr>
+  <tr><td>Nadia</td><td>Administratrice</td><td>—</td></tr>
+</table>
+
+<h3>5.2 Ressources</h3>
+<table>
+  <tr><th>Classe</th><th>Champs spécifiques</th></tr>
+  <tr><td><code>Resource</code></td><td><code>id</code>, <code>name</code>, <code>category</code>, <code>available</code>, <code>inMaintenance</code></td></tr>
+  <tr><td><code>ComputeNode</code></td><td><code>specs</code>, <code>temperature</code>, <code>overheatMinutes</code>, <code>sshAccess</code></td></tr>
+  <tr><td><code>MobileGear</code></td><td><code>lockerId</code>, <code>lockerLocked</code></td></tr>
+</table>
+
+<p>Matériel initial : <em>GPU Node A100</em> (NVIDIA A100 80 Go), <em>IoT Cluster Jetson</em>
+(Jetson Orin, 4 nœuds ARM) et <em>VR Headset Quest 3</em> (casier LOCKER-A1).</p>
+
+<h3>5.3 Réservation</h3>
+<table>
+  <tr><th>Champ</th><th>Rôle</th></tr>
+  <tr><td><code>id</code>, <code>student</code>, <code>resource</code></td><td>Identification et propriétaires</td></tr>
+  <tr><td><code>hours</code>, <code>totalCost</code></td><td>Durée demandée et coût réel en heures de quota</td></tr>
+  <tr><td><code>addons</code>, <code>environmentDesc</code></td><td>Options choisies et description calculée par le Decorator</td></tr>
+  <tr><td><code>state</code></td><td>Objet d'état courant (State)</td></tr>
+  <tr><td><code>qrCode</code></td><td>Code de retrait pour le matériel mobile</td></tr>
+  <tr><td><code>active</code>, <code>completed</code></td><td>Session démarrée / terminée</td></tr>
+</table>
+
+<h3>5.4 Cycle de vie</h3>
+<pre><code>Pending ──(règles respectées)──► Approved ──(cancel)──► Cancelled
+   │                                  │
+   └──(bloqué / indisponible /         └──(session démarrée : annulation refusée)
+       quota insuffisant)──► Rejected</code></pre>
+
+<!-- ================= 6. PATTERNS ================= -->
+<h2 class="sec page-break" id="patterns"><span class="num">6.</span>Les quatre patrons de conception</h2>
+
+<p class="lead">
+Pour chaque patron : le problème initial, la solution retenue, l'emplacement exact dans le code,
+un extrait significatif et le diagramme de classes correspondant.
+</p>
+
+<!-- ---------- 6.1 STATE ---------- -->
+<h3>6.1 State — cycle de vie de la réservation</h3>
+
+<h4>Problème sans le patron</h4>
+<p>
+Toute la logique serait concentrée dans des conditions successives :
+<code>if (reservation.status === 'pending') … else if (…) …</code>. Les mêmes règles
+(blocage, disponibilité, quota) devraient être répétées dans <code>reserve()</code>,
+<code>deployCompute()</code> et <code>cancelReservation()</code>. Une évolution de règle
+imposerait de modifier plusieurs fonctions, avec un risque d'incohérence.
+</p>
+
+<h4>Solution</h4>
+<p>
+<code>Reservation</code> est le <em>contexte</em> : il détient un objet <code>state</code> et lui
+délègue <code>process()</code> et <code>cancel()</code>. Chaque état concret connaît les règles
+qui lui sont propres et décide de la transition suivante.
+</p>
+
+<div class="file-ref">js/patterns/state.js — lignes 26 à 61</div>
+<pre><code>class PendingState extends ReservationState {
+  handle(reservation) {
+    if (student.blocked)               → setState(new RejectedState('Student blocked'))
+    if (!resource.isAvailable())       → setState(new RejectedState('Resource unavailable'))
+    if (student.quotaHours &lt; totalCost) → setState(new RejectedState('Insufficient quota'))
+    return this.approve(reservation);
+  }
+  approve(reservation) {
+    reservation.student.freezeHours(reservation.totalCost);
+    reservation.resource.available = false;
+    reservation.setState(new ApprovedState());
+  }
+}</code></pre>
+
+<figure>
+  <img src="class-diagrams/state.png" alt="Diagramme de classes du patron State">
+  <figcaption>Figure 2 — Diagramme de classes du patron State : contexte et cinq états.</figcaption>
+</figure>
+
+<h4>Apport</h4>
+<ul>
+  <li>Les règles d'approbation sont à un seul endroit.</li>
+  <li>Ajouter un état (par exemple <em>Expired</em>) ne touche pas au contexte.</li>
+  <li>Chaque état est testable isolément.</li>
+</ul>
+
+<!-- ---------- 6.2 FACTORY ---------- -->
+<h3>6.2 Factory Method — création du matériel</h3>
+
+<h4>Problème sans le patron</h4>
+<p>
+Le moteur instancierait directement <code>new ComputeNode(…)</code> ou
+<code>new MobileGear(…)</code> selon le type demandé. Il dépendrait alors de toutes les classes
+concrètes, et l'ajout d'un nouveau matériel obligerait à modifier le moteur.
+</p>
+
+<h4>Solution</h4>
+<p>
+Une fabrique abstraite déclare <code>createResource(config)</code> ; deux fabriques concrètes
+produisent chacune un type de ressource. Le moteur choisit la fabrique, jamais la classe.
+</p>
+
+<div class="file-ref">js/patterns/factory.js — lignes 75 à 91</div>
+<pre><code>class ResourceFactory {
+  createResource(_config) { throw new Error('must be implemented'); }
+}
+class ComputeFactory extends ResourceFactory {
+  createResource({ id, name, specs }) {
+    return new ComputeNode(id, name, specs || 'GPU RTX 4090 | 64GB RAM');
+  }
+}
+class MobileFactory extends ResourceFactory {
+  createResource({ id, name, lockerId }) {
+    return new MobileGear(id, name, lockerId || `LOCKER-${id}`);
+  }
+}</code></pre>
+
+<div class="file-ref">js/core/platform.js — lignes 122 à 134</div>
+<pre><code>_createResourceObject(type, name, detail) {
+  const id = this._nextResId++;
+  const isCompute = type === 'compute' || type === 'gpu';
+  const factory = isCompute ? this.computeFactory : this.mobileFactory;
+  const resource = factory.createResource({ id, name, specs: …, lockerId: … });
+  this.resources.push(resource);
+  return resource;
+}</code></pre>
+
+<figure>
+  <img src="class-diagrams/factory.png" alt="Diagramme de classes du patron Factory Method">
+  <figcaption>Figure 3 — Diagramme de classes du patron Factory Method.</figcaption>
+</figure>
+
+<h4>Apport</h4>
+<ul>
+  <li>Le moteur ne connaît que l'interface <code>Resource</code>.</li>
+  <li>Ajouter un type = une classe + une fabrique, sans modifier l'existant.</li>
+  <li>Les valeurs par défaut sont centralisées dans les fabriques.</li>
+</ul>
+
+<!-- ---------- 6.3 OBSERVER ---------- -->
+<h3>6.3 Observer — notification de disponibilité du matériel</h3>
+
+<h4>Problème sans le patron</h4>
+<p>
+Quand un étudiant termine l'utilisation d'une ressource, le matériel redevient disponible ;
+les autres étudiants n'en savent rien et le laboratoire reste inutilisé alors qu'il est libre.
+Sans le patron, la boucle « prévenir tous les étudiants » serait recopiée dans chaque méthode
+qui libère une ressource (<code>returnGear</code>, <code>cancelReservation</code>, arrêt
+automatique), avec un risque d'oubli et de duplication.
+</p>
+
+<h4>Solution</h4>
+<p>
+<code>ResourceAvailabilityMonitor</code> est le <strong>sujet</strong> : il maintient la liste
+des observateurs abonnés et publie un <code>ResourceEvent</code> à chaque libération. Il ne
+connaît ni l'interface ni les étudiants : il se contente de notifier.
+<code>AvailableResourceObserver</code> est l'<strong>observateur</strong> : il reçoit
+l'événement et transmet la ressource libérée à la plateforme, qui dépose un message dans la
+cloche de <strong>tous les étudiants</strong>.
+</p>
+
+<div class="file-ref">js/patterns/observer.js — lignes 23 à 43</div>
+<pre><code>class Subject {
+  constructor() { this.observers = []; }
+  attach(observer) { if (!this.observers.includes(observer)) this.observers.push(observer); }
+  detach(observer) { this.observers = this.observers.filter((o) => o !== observer); }
+  notify(event)    { for (const observer of this.observers) observer.update(event); }
+}</code></pre>
+
+<div class="file-ref">js/patterns/observer.js — sujet et observateur de disponibilité</div>
+<pre><code>class ResourceEvent {
+  constructor({ resource, releasedBy = null, reason = 'released' }) {
+    this.resource = resource;
+    this.releasedBy = releasedBy;      // l'etudiant qui libere
+    this.reason = reason;              // returned | cancelled | auto-stopped
+    this.timestamp = new Date().toLocaleTimeString('en-US', { hour12: false });
+  }
+}
+
+class ResourceAvailabilityMonitor extends Subject {
+  publish(resource, releasedBy = null, reason = 'released') {
+    const event = new ResourceEvent({ resource, releasedBy, reason });
+    this.notify(event);
+    return event;
+  }
+}
+
+class AvailableResourceObserver extends Observer {
+  constructor(onResourceFree) { super(); this.onResourceFree = onResourceFree; }
+  update(event) { this.onResourceFree(event); }
+}</code></pre>
+
+<div class="file-ref">js/core/platform.js — abonnement et diffusion</div>
+<pre><code>// L'observateur est abonne au sujet
+this.resourceMonitor.attach(
+  new AvailableResourceObserver((event) => {
+    this._notifyAllStudents(
+      `${event.resource.name} is now FREE — ${event.reason}` +
+      `${event.releasedBy ? ` by ${event.releasedBy}` : ''}. You can reserve it again.`,
+      'ok'
+    );
+  })
+);
+
+// Appelee a chaque liberation : retour, annulation, arret automatique
+_announceResourceFree(resource, releasedBy, reason) {
+  this.resourceMonitor.publish(resource, releasedBy, reason);
+}</code></pre>
+
+<p>Trois chemins déclenchent la notification :</p>
+<table>
+  <tr><th>Événement déclencheur</th><th>Méthode</th><th>Message envoyé aux étudiants</th></tr>
+  <tr><td>Retour du matériel mobile</td><td><code>returnGear()</code></td><td><em>VR Headset Quest 3 is now FREE — returned by Amine.</em></td></tr>
+  <tr><td>Annulation d'une réservation approuvée</td><td><code>cancelReservation()</code></td><td><em>GPU Node A100 is now FREE — cancelled by Sara.</em></td></tr>
+  <tr><td>Arrêt automatique pour surchauffe</td><td><code>_interruptOverheatedSession()</code></td><td><em>GPU Node A100 is now FREE — auto-stopped by Youssef.</em></td></tr>
+</table>
+
+<p class="note">
+  Ajouter un canal (e-mail, tableau d'affichage, SMS) revient à attacher un observateur
+  supplémentaire, sans toucher aux méthodes métier.
+</p>
+
+<figure>
+  <img src="class-diagrams/observer.png" alt="Diagramme de classes du patron Observer">
+  <figcaption>Figure 4 — Diagramme de classes du patron Observer : un sujet, un observateur.</figcaption>
+</figure>
+
+<h4>Apport</h4>
+<ul>
+  <li>Le sujet ignore totalement qui écoute.</li>
+  <li>La libération d'un nœud est annoncée automatiquement, quel que soit le chemin
+      (retour, annulation, arrêt automatique).</li>
+  <li>Aucune méthode métier ne contient la boucle de notification.</li>
+  <li>Ajouter un canal (e-mail, SMS, tableau d'affichage) ne modifie pas le sujet.</li>
+</ul>
+
+<!-- ---------- 6.4 DECORATOR ---------- -->
+<h3>6.4 Decorator — options logicielles et coût</h3>
+
+<h4>Problème sans le patron</h4>
+<p>
+Trois options produisent huit combinaisons : une hiérarchie par combinaison donnerait huit
+classes. L'alternative — calculer le coût avec des <code>if</code> — dupliquerait la formule
+dans le formulaire (aperçu) et dans le moteur (réservation), avec un risque d'écart entre
+le prix affiché et le prix débité.
+</p>
+
+<h4>Solution</h4>
+<p>
+Chaque option est un décorateur qui enveloppe une <code>ComputeEnvironment</code> et ajoute sa
+description et son coût. Le même objet sert à l'aperçu et au calcul réel.
+</p>
+
+<div class="file-ref">js/patterns/decorator.js — lignes 18 à 41 et 63 à 72</div>
+<pre><code>class EnvironmentDecorator extends ComputeEnvironment {
+  constructor(wrappedEnv) { super(); this.wrappedEnv = wrappedEnv; }
+  getDescription() { return this.wrappedEnv.getDescription(); }
+  getCostPerHour() { return this.wrappedEnv.getCostPerHour(); }
+}
+class PyTorchDecorator extends EnvironmentDecorator {
+  getDescription() { return `${super.getDescription()} + PyTorch AI`; }
+  getCostPerHour() { return super.getCostPerHour() + 1; }
+}
+
+function buildDecoratedEnvironment(addons = []) {
+  let env = new ComputeEnvironment();
+  if (addons.includes('pytorch')) env = new PyTorchDecorator(env);
+  if (addons.includes('gpu'))     env = new GpuBoostDecorator(env);
+  if (addons.includes('backup'))  env = new AutoBackupDecorator(env);
+  return env;
+}</code></pre>
+
+<div class="file-ref">js/core/platform.js — lignes 362 à 366</div>
+<pre><code>if (resource.category === 'Compute') {
+  const env = buildDecoratedEnvironment(addons);
+  environmentDesc = env.getDescription();
+  totalCost = duration * env.getCostPerHour();
+}</code></pre>
+
+<figure>
+  <img src="class-diagrams/decorator.png" alt="Diagramme de classes du patron Decorator">
+  <figcaption>Figure 5 — Diagramme de classes du patron Decorator.</figcaption>
+</figure>
+
+<h4>Apport</h4>
+<ul>
+  <li>Une seule formule, partagée par l'aperçu et la réservation.</li>
+  <li>Ajouter une option = une classe + une ligne dans le constructeur.</li>
+  <li>Le coût s'accumule automatiquement : 1 + 1 + 2 + 1 = 5 h/h.</li>
+</ul>
+
+<!-- ---------- 6.5 VUE D'ENSEMBLE ---------- -->
+<h3>6.5 Vue d'ensemble</h3>
+<figure>
+  <img src="class-diagrams/overview.png" alt="Vue d'ensemble des classes">
+  <figcaption>Figure 6 — Vue d'ensemble : la plateforme relie les quatre patrons et le modèle utilisateur.</figcaption>
+</figure>
+
+<!-- ================= 7. REGLES ================= -->
+<h2 class="sec page-break" id="regles"><span class="num">7.</span>Règles métier et contrôle d'accès</h2>
+
+<h3>7.1 Contrôle des rôles</h3>
+<table>
+  <tr><th>Méthode</th><th>Vérification</th></tr>
+  <tr><td><code>isStudent()</code></td><td><code>activeUser.role === 'Student'</code></td></tr>
+  <tr><td><code>isStaff()</code></td><td>Technicien ou administrateur</td></tr>
+  <tr><td><code>isAdmin()</code></td><td><code>activeUser.role === 'Administrator'</code></td></tr>
+  <tr><td><code>ownsReservation(res)</code></td><td><code>res.student.id === activeUser.id</code></td></tr>
+</table>
+
+<p>
+Chaque action sensible commence par un contrôle et renvoie un refus explicite
+(<code>_deny(message)</code>) si le rôle ne convient pas. Masquer un bouton dans l'interface ne
+suffit pas : la règle est appliquée côté moteur.
+</p>
+
+<h3>7.2 Gestion du quota</h3>
+<ul>
+  <li><code>freezeHours(n)</code> : déplace <em>n</em> heures du quota disponible vers les heures gelées.</li>
+  <li><code>refundHours(n)</code> : rend les heures gelées au quota disponible (annulation, surchauffe).</li>
+  <li><code>consumeHours(n)</code> : consomme définitivement les heures utilisées.</li>
+</ul>
+<p>
+La distinction entre <em>gelé</em> et <em>consommé</em> évite qu'une annulation rende des heures
+déjà utilisées, et permet un remboursement partiel en cas d'incident.
+</p>
+
+<h3>7.3 Règle de surchauffe</h3>
+<div class="note warn">
+  Un nœud est en surchauffe critique à partir de <strong>85 °C</strong>. Si la température reste
+  critique pendant <strong>plus de 5 minutes</strong>, le moteur arrête automatiquement la
+  session : la moitié du coût est consommée, l'autre moitié remboursée, et le nœud est libéré
+  — ce qui déclenche la notification de disponibilité.
+</div>
+
+<!-- ================= 8. SCENARIOS ================= -->
+<h2 class="sec" id="scenarios"><span class="num">8.</span>Scénarios d'utilisation</h2>
+
+<h3>8.1 Réservation et déploiement</h3>
+<ol>
+  <li>L'étudiant Amine (20 h) ouvre la page <em>Réservations</em> et choisit <em>GPU Node A100</em>.</li>
+  <li>Il demande 2 heures et coche <em>PyTorch AI</em> et <em>GPU Boost</em>.</li>
+  <li>L'aperçu affiche : <code>Base Linux Container + PyTorch AI + GPU Boost = 8h total</code>.</li>
+  <li>À la validation, le moteur calcule <code>totalCost = 2 × 4 = 8 h</code>, gèle 8 heures (quota restant : 12 h) et passe la réservation à <em>Approved</em>.</li>
+  <li>Le bouton <em>Deploy SSH</em> démarre la session et affiche l'accès <code>ssh student@node-1.smartdevlab.edu</code>.</li>
+</ol>
+
+<figure>
+  <img src="class-diagrams/sequence-state.png" alt="Diagramme de séquence : réservation d'une ressource">
+  <figcaption>Figure 7 — Diagramme de séquence : la page appelle le contrôleur, qui déclenche le moteur, le Decorator puis le State.</figcaption>
+</figure>
+
+<h3>8.2 Surchauffe d'un nœud</h3>
+<ol>
+  <li>Le technicien Karim ouvre la page <em>Température</em>.</li>
+  <li>Il saisit <strong>92 °C</strong> pendant <strong>6 minutes</strong> sur le nœud occupé.</li>
+  <li>Le moteur applique la règle de surchauffe : la session est arrêtée et 4 heures sont remboursées (sur 8).</li>
+  <li>Le nœud redevient disponible : <code>AvailableResourceObserver</code> prévient alors
+      <strong>tous les étudiants</strong> que le matériel est de nouveau libre.</li>
+</ol>
+
+<h3>8.3 Matériel mobile</h3>
+<ol>
+  <li>Un étudiant réserve le casque VR : un code QR est généré.</li>
+  <li>Le scan du QR déverrouille le casier.</li>
+  <li>Au retour, un retard applique une pénalité : blocage du compte et retrait de 3 heures.</li>
+  <li>Dans tous les cas, le retour libère le casque : <code>AvailableResourceObserver</code>
+      prévient <strong>tous les étudiants</strong> que le matériel est de nouveau disponible.</li>
+</ol>
+
+<figure>
+  <img src="class-diagrams/sequence-free.png" alt="Diagramme de séquence : libération d'une ressource">
+  <figcaption>Figure 8 — Diagramme de séquence : le retour libère la ressource et notifie tous les étudiants.</figcaption>
+</figure>
+
+<h3>8.4 Administration</h3>
+<ol>
+  <li>Nadia (administratrice) constate qu'un étudiant est bloqué.</li>
+  <li>Elle le débloque et ajoute 10 heures à son quota.</li>
+  <li>L'étudiant peut de nouveau réserver ; l'opération est refusée à tout autre rôle.</li>
+</ol>
+
+<!-- ================= 9. VALIDATION ================= -->
+<h2 class="sec" id="validation"><span class="num">9.</span>Validation et tests</h2>
+
+<h3>9.1 Scénarios vérifiés</h3>
+<table>
+  <tr><th>#</th><th>Scénario</th><th>Résultat attendu</th><th>État</th></tr>
+  <tr><td>1</td><td>Réservation avec options</td><td>Coût 8 h, état Approved, quota 12 h</td><td>Conforme</td></tr>
+  <tr><td>2</td><td>Quota insuffisant</td><td>État Rejected, aucun débit</td><td>Conforme</td></tr>
+  <tr><td>3</td><td>Étudiant bloqué</td><td>État Rejected avec motif</td><td>Conforme</td></tr>
+  <tr><td>4</td><td>Annulation avant démarrage</td><td>Remboursement intégral, nœud libéré</td><td>Conforme</td></tr>
+  <tr><td>5</td><td>Annulation après démarrage</td><td>Refus explicite</td><td>Conforme</td></tr>
+  <tr><td>6</td><td>Surchauffe 92 °C / 6 min</td><td>Arrêt, 50 % remboursé, nœud libre</td><td>Conforme</td></tr>
+  <tr><td>7</td><td>Accès hors rôle</td><td>Refus côté moteur</td><td>Conforme</td></tr>
+  <tr><td>8</td><td>Création de matériel</td><td>Objet du bon type ajouté</td><td>Conforme</td></tr>
+  <tr><td>9</td><td>Notification de l'étudiant</td><td>Message reçu dans la cloche, compteur non lu</td><td>Conforme</td></tr>
+  <tr><td>10</td><td>Libération d'une ressource</td><td>Les trois étudiants reçoivent «&nbsp;is now FREE&nbsp;»</td><td>Conforme</td></tr>
+</table>
+
+<h3>9.2 Tests automatisés</h3>
+<p>
+Une variante terminale du moteur (voir annexe C) est couverte par une suite de
+<strong>38 assertions</strong> exécutées avec succès : coûts du Decorator, transitions d'état,
+propriété des réservations, contrôle des rôles, remboursements et surchauffe.
+</p>
+
+<!-- ================= 10. LIMITES ================= -->
+<h2 class="sec" id="limites"><span class="num">10.</span>Limites et perspectives</h2>
+
+<h3>10.1 Limites assumées</h3>
+<table>
+  <tr><th>Limite</th><th>Conséquence</th></tr>
+  <tr><td>Pas de serveur ni de base de données</td><td>État limité au navigateur (<code>localStorage</code>)</td></tr>
+  <tr><td>Authentification fictive</td><td>Aucune sécurité réelle ; adapté à la démonstration</td></tr>
+  <tr><td>Température simulée manuellement</td><td>Pas de télémétrie réelle</td></tr>
+  <tr><td>Pas de tests unitaires JavaScript</td><td>Validation manuelle + suite Python</td></tr>
+  <tr><td>Pas de gestion de concurrence</td><td>Deux onglets peuvent diverger</td></tr>
+</table>
+
+<h3>10.2 Perspectives</h3>
+<ul>
+  <li>API REST et base de données pour un état partagé entre utilisateurs.</li>
+  <li>Authentification réelle (JWT, rôles côté serveur).</li>
+  <li>Notifications en temps réel (WebSocket) pour l'Observer.</li>
+  <li>QR codes réels et validation par scanner.</li>
+  <li>Tests automatisés (Jest) sur les quatre modules de patrons.</li>
+  <li>Internationalisation et accessibilité.</li>
+</ul>
+
+<!-- ================= 11. CONCLUSION ================= -->
+<h2 class="sec" id="conclusion"><span class="num">11.</span>Conclusion</h2>
+
+<p>
+SmartDevLab transforme un besoin concret — partager un laboratoire d'IA — en une application
+cohérente où chaque patron de conception résout un problème identifié :
+</p>
+
+<table>
+  <tr><th>Patron</th><th>Problème résolu</th><th>Bénéfice mesurable</th></tr>
+  <tr><td>State</td><td>Règles dispersées dans plusieurs méthodes</td><td>Une seule source de vérité par état</td></tr>
+  <tr><td>Factory Method</td><td>Dépendance du moteur aux classes concrètes</td><td>Ajout d'un matériel sans modification du moteur</td></tr>
+  <tr><td>Observer</td><td>Ressource libérée sans que personne ne le sache</td><td>Tous les étudiants informés automatiquement</td></tr>
+  <tr><td>Decorator</td><td>Explosion combinatoire et formules dupliquées</td><td>Une formule unique, coût composable</td></tr>
+</table>
+
+<p>
+Le résultat est une base de code courte (environ 1 800 lignes), sans dépendance, où l'ajout
+d'une fonctionnalité reste localisé. Le projet illustre ainsi qu'un patron de conception n'est
+pas une complication ajoutée, mais une réponse à un problème d'évolution du code.
+</p>
+
+<!-- ================= ANNEXES ================= -->
+<h2 class="sec page-break" id="annexes"><span class="num">12.</span>Annexes</h2>
+
+<h3>Annexe A — Lancement de l'application</h3>
+<pre><code># Option 1 : ouvrir directement index.html dans le navigateur
+
+# Option 2 : servir le dossier
+cd site
+python -m http.server 8765
+# puis http://127.0.0.1:8765/</code></pre>
+
+<h3>Annexe B — Diagrammes</h3>
+<p>
+Les sources Mermaid et les images se trouvent dans <code>site/docs/class-diagrams/</code> :
+diagrammes de classes (<code>state</code>, <code>factory</code>, <code>observer</code>,
+<code>decorator</code>, <code>overview</code>), répartition MVC (<code>mvc</code>) et
+diagrammes de séquence (<code>sequence-state</code>, <code>sequence-free</code>),
+avec un visualiseur <code>diagrams.html</code>.
+</p>
+
+<h3>Annexe C — Variante terminale (Python)</h3>
+<p>
+Le même moteur a été porté en Python (<code>smartdevlab/python/</code>) pour une démonstration
+en console : menus par rôle, mêmes règles métier, mêmes quatre patrons, aucune dépendance.
+Une suite de 38 assertions valide les coûts, les transitions, les rôles et les remboursements.
+</p>
+
+<footer>
+  SmartDevLab — Rapport de projet · Module MCLDP · 2026/2027
+</footer>
+
+</div>
+</body>
+</html>

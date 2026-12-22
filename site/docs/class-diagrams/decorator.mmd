@@ -1,0 +1,40 @@
+classDiagram
+    direction TB
+
+    class ComputeEnvironment {
+        +getDescription() string
+        +getCostPerHour() number
+    }
+
+    class EnvironmentDecorator {
+        +ComputeEnvironment wrappedEnv
+        +getDescription() string
+        +getCostPerHour() number
+    }
+
+    class PyTorchDecorator {
+        +getDescription() string
+        +getCostPerHour() number
+    }
+
+    class GpuBoostDecorator {
+        +getDescription() string
+        +getCostPerHour() number
+    }
+
+    class AutoBackupDecorator {
+        +getDescription() string
+        +getCostPerHour() number
+    }
+
+    ComputeEnvironment <|-- EnvironmentDecorator
+    EnvironmentDecorator <|-- PyTorchDecorator
+    EnvironmentDecorator <|-- GpuBoostDecorator
+    EnvironmentDecorator <|-- AutoBackupDecorator
+
+    EnvironmentDecorator o--> ComputeEnvironment : wrappedEnv
+
+    note for ComputeEnvironment "Base Linux Container = 1h/h"
+    note for PyTorchDecorator "+1h/h"
+    note for GpuBoostDecorator "+2h/h"
+    note for AutoBackupDecorator "+1h/h"

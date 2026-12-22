@@ -1,0 +1,360 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<title>SmartDevLab - Diagrammes de classe</title>
+<style>
+  :root { --ink:#1f2933; --muted:#616e7c; --line:#e4e7eb; --accent:#2f6fed; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Segoe UI", system-ui, sans-serif; color:var(--ink); background:#f5f7fa; }
+  header { background:#fff; border-bottom:1px solid var(--line); padding:28px 40px; }
+  header h1 { margin:0 0 6px; font-size:24px; }
+  header p { margin:0; color:var(--muted); font-size:14px; }
+  main { max-width:1200px; margin:0 auto; padding:32px 24px 80px; }
+  section { background:#fff; border:1px solid var(--line); border-radius:10px; padding:24px 28px; margin-bottom:28px; }
+  section h2 { margin:0 0 4px; font-size:18px; }
+  section .file { color:var(--muted); font-size:13px; font-family:Consolas, monospace; margin-bottom:18px; }
+  section p.desc { color:var(--muted); font-size:14px; line-height:1.55; margin:0 0 18px; }
+  .mermaid { text-align:center; overflow-x:auto; }
+  .hint { color:var(--muted); font-size:12px; }
+  @media print {
+    body { background:#fff; }
+    header { border:0; padding:0 0 16px; }
+    main { max-width:none; padding:0; }
+    section { border:0; padding:0 0 24px; page-break-inside:avoid; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>SmartDevLab - Diagrammes de classe</h1>
+  <p>UML genere a partir du code JavaScript (<code>site/js/patterns/*.js</code>) - State, Factory Method, Observer, Decorator.</p>
+</header>
+<main>
+
+<section>
+  <h2>1. State</h2>
+  <div class="file">patterns/state.js</div>
+  <p class="desc"><code>Reservation</code> est le contexte : il detient un objet <code>state</code> et lui delegue <code>process()</code> / <code>cancel()</code>. Chaque etat concret decide du comportement et de la transition suivante.</p>
+  <pre class="mermaid">
+classDiagram
+    direction TB
+    class ReservationState {
+        +string name
+        +string code
+        +handle(reservation) Result
+        +approve(reservation) Result
+        +cancel(reservation) Result
+    }
+    class PendingState {
+        +handle(reservation) Result
+        +approve(reservation) Result
+        +cancel(reservation) Result
+    }
+    class ApprovedState {
+        +handle(reservation) Result
+        +cancel(reservation) Result
+    }
+    class RejectedState {
+        +string reason
+        +handle(reservation) Result
+    }
+    class CancelledState {
+        +handle(reservation) Result
+    }
+    class Reservation {
+        +number id
+        +Student student
+        +Resource resource
+        +number hours
+        +Array addons
+        +string environmentDesc
+        +number totalCost
+        +ReservationState state
+        +string qrCode
+        +boolean active
+        +boolean completed
+        +setState(newState) void
+        +process() Result
+        +cancel() Result
+    }
+    ReservationState <|-- PendingState
+    ReservationState <|-- ApprovedState
+    ReservationState <|-- RejectedState
+    ReservationState <|-- CancelledState
+    Reservation --> ReservationState : state
+    ReservationState ..> Reservation : handle(this)
+    note for PendingState "Regles : bloque ? disponible ? quota ? puis Approved ou Rejected"
+    note for ApprovedState "cancel() rembourse le quota et libere la ressource"
+  </pre>
+</section>
+
+<section>
+  <h2>2. Factory Method</h2>
+  <div class="file">patterns/factory.js</div>
+  <p class="desc">Le client appelle <code>createResource(config)</code> sur une fabrique et recoit un <code>Resource</code>. Il ne cite jamais les classes concretes : ajouter un produit = une nouvelle classe + une nouvelle fabrique.</p>
+  <pre class="mermaid">
+classDiagram
+    direction TB
+    class Resource {
+        +number id
+        +string name
+        +string category
+        +boolean available
+        +boolean inMaintenance
+        +isAvailable() boolean
+        +use() string
+        +release() void
+    }
+    class ComputeNode {
+        +string specs
+        +number temperature
+        +number overheatMinutes
+        +string sshAccess
+        +use() string
+        +release() void
+    }
+    class MobileGear {
+        +string lockerId
+        +boolean lockerLocked
+        +use() string
+        +release() void
+    }
+    class ResourceFactory {
+        +createResource(config) Resource
+    }
+    class ComputeFactory {
+        +createResource(config) ComputeNode
+    }
+    class MobileFactory {
+        +createResource(config) MobileGear
+    }
+    class SmartDevLabPlatform {
+        +ComputeFactory computeFactory
+        +MobileFactory mobileFactory
+        +createResource(type, name, detail)
+        +_createResourceObject(type, name, detail)
+    }
+    Resource <|-- ComputeNode
+    Resource <|-- MobileGear
+    ResourceFactory <|-- ComputeFactory
+    ResourceFactory <|-- MobileFactory
+    ComputeFactory ..> ComputeNode : cree
+    MobileFactory ..> MobileGear : cree
+    SmartDevLabPlatform --> ResourceFactory : utilise
+    SmartDevLabPlatform --> Resource : gere
+    note for ResourceFactory "Le client ne connait que createResource(config)"
+  </pre>
+</section>
+
+<section>
+  <h2>3. Observer</h2>
+  <div class="file">patterns/observer.js</div>
+  <p class="desc"><code>TemperatureMonitor</code> et <code>ResourceAvailabilityMonitor</code> sont les deux sujets : chacun notifie ses observateurs sans connaitre leurs classes concretes. Le second previent tous les etudiants quand un materiel est libere.</p>
+  <pre class="mermaid">
+classDiagram
+    direction TB
+
+    class Observer {
+        +update(event) void
+    }
+
+    class Subject {
+        +Array observers
+        +attach(observer) void
+        +detach(observer) void
+        +notify(event) void
+    }
+
+    class TemperatureMonitor {
+        +number warningThreshold
+        +number criticalThreshold
+        +getLevel(temperature) string
+        +setTemperature(node, temperature, overheatMinutes) TemperatureEvent
+    }
+
+    class TemperatureEvent {
+        +Resource node
+        +number temperature
+        +number overheatMinutes
+        +string level
+        +string timestamp
+    }
+
+    class ResourceAvailabilityMonitor {
+        +publish(resource, releasedBy, reason) ResourceEvent
+    }
+
+    class ResourceEvent {
+        +Resource resource
+        +string releasedBy
+        +string reason
+        +string timestamp
+    }
+
+    class TerminalObserver {
+        +Function onLog
+        +update(event) void
+    }
+
+    class TechnicianObserver {
+        +Function onTechAlert
+        +update(event) void
+    }
+
+    class StudentObserver {
+        +Function onStudentNotice
+        +update(event) void
+    }
+
+    class OverheatGuardObserver {
+        +Function onAutoStop
+        +update(event) void
+    }
+
+    class NotificationObserver {
+        +Function onNotifyStudent
+        +update(event) void
+    }
+
+    class AvailableResourceObserver {
+        +Function onResourceFree
+        +update(event) void
+    }
+
+    Observer <|-- TerminalObserver
+    Observer <|-- TechnicianObserver
+    Observer <|-- StudentObserver
+    Observer <|-- OverheatGuardObserver
+    Observer <|-- NotificationObserver
+    Observer <|-- AvailableResourceObserver
+
+    Subject <|-- TemperatureMonitor
+    Subject <|-- ResourceAvailabilityMonitor
+    TemperatureMonitor o-- "0..*" Observer : notifie
+    ResourceAvailabilityMonitor o-- "0..*" Observer : notifie
+    TemperatureMonitor ..> TemperatureEvent : cree
+    ResourceAvailabilityMonitor ..> ResourceEvent : cree
+
+    note for TemperatureMonitor "Seuils : 75 C = warning, 85 C = critical"
+    note for OverheatGuardObserver "Auto-stop si critical et plus de 5 min"
+    note for NotificationObserver "Notifie l'etudiant qui a reserve la session (cloche)"
+    note for AvailableResourceObserver "Materiel libere : notifie TOUS les etudiants"
+</pre>
+</section>
+
+<section>
+  <h2>4. Decorator</h2>
+  <div class="file">patterns/decorator.js</div>
+  <p class="desc">Chaque decorateur enveloppe un <code>ComputeEnvironment</code> et ajoute sa description et son cout a l'execution : pas une sous-classe par combinaison.</p>
+  <pre class="mermaid">
+classDiagram
+    direction TB
+    class ComputeEnvironment {
+        +getDescription() string
+        +getCostPerHour() number
+    }
+    class EnvironmentDecorator {
+        +ComputeEnvironment wrappedEnv
+        +getDescription() string
+        +getCostPerHour() number
+    }
+    class PyTorchDecorator {
+        +getDescription() string
+        +getCostPerHour() number
+    }
+    class GpuBoostDecorator {
+        +getDescription() string
+        +getCostPerHour() number
+    }
+    class AutoBackupDecorator {
+        +getDescription() string
+        +getCostPerHour() number
+    }
+    ComputeEnvironment <|-- EnvironmentDecorator
+    EnvironmentDecorator <|-- PyTorchDecorator
+    EnvironmentDecorator <|-- GpuBoostDecorator
+    EnvironmentDecorator <|-- AutoBackupDecorator
+    EnvironmentDecorator o--> ComputeEnvironment : wrappedEnv
+    note for ComputeEnvironment "Base Linux Container = 1h/h"
+    note for PyTorchDecorator "+1h/h"
+    note for GpuBoostDecorator "+2h/h"
+    note for AutoBackupDecorator "+1h/h"
+  </pre>
+</section>
+
+<section>
+  <h2>5. Vue d'ensemble</h2>
+  <div class="file">core/platform.js + models/users.js</div>
+  <p class="desc">Comment <code>SmartDevLabPlatform</code> relie les quatre patterns et le modele <code>User</code>.</p>
+  <pre class="mermaid">
+classDiagram
+    direction LR
+    class SmartDevLabPlatform {
+        +Array users
+        +Array resources
+        +Array reservations
+        +User activeUser
+        +TemperatureMonitor monitor
+        +loginAs(userId)
+        +reserve(resourceId, hours, addons)
+        +deployCompute(reservationId)
+        +setServerTemperature(nodeId, temperature, overheatMinutes)
+        +cancelReservation(reservationId)
+        +createResource(type, name, detail)
+        +unblockAndAddQuota(studentId, hours)
+    }
+    class User {
+        +number id
+        +string name
+        +string role
+    }
+    class Reservation {
+        +number id
+        +number totalCost
+        +ReservationState state
+        +process()
+        +cancel()
+    }
+    class Resource {
+        +number id
+        +string name
+        +boolean available
+        +isAvailable()
+        +use()
+        +release()
+    }
+    class ResourceFactory {
+        +createResource(config)
+    }
+    class TemperatureMonitor {
+        +attach(observer)
+        +setTemperature(node, temperature, overheatMinutes)
+    }
+    class ComputeEnvironment {
+        +getDescription()
+        +getCostPerHour()
+    }
+    User <|-- Student
+    User <|-- Technician
+    User <|-- Administrator
+    SmartDevLabPlatform --> User : activeUser
+    SmartDevLabPlatform --> Resource : ressources
+    SmartDevLabPlatform --> Reservation : reservations
+    SmartDevLabPlatform --> ResourceFactory : fabrique
+    SmartDevLabPlatform --> TemperatureMonitor : moniteur
+    SmartDevLabPlatform --> ComputeEnvironment : decorateurs
+    Reservation --> Resource : reserve
+    Reservation --> User : etudiant
+  </pre>
+</section>
+
+<p class="hint">Astuce : Ctrl+P pour exporter en PDF. Les images PNG/SVG sont dans ce meme dossier.</p>
+</main>
+
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+  mermaid.initialize({ startOnLoad: true, theme: 'default', class: { useMaxWidth: true } });
+</script>
+</body>
+</html>

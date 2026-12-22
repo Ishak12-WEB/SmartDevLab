@@ -1,0 +1,79 @@
+classDiagram
+    direction TB
+
+    namespace Modele {
+        class SmartDevLabPlatform {
+            +Array users
+            +Array resources
+            +Array reservations
+            +Array notifications
+            +loginAs(userId)
+            +reserve(resourceId, hours, addons)
+            +deployCompute(reservationId)
+            +setServerTemperature(nodeId, temperature, minutes)
+            +cancelReservation(reservationId)
+            +unblockAndAddQuota(studentId, hours)
+        }
+        class User
+        class Student
+        class Resource
+        class ComputeNode
+        class MobileGear
+        class Reservation
+        class ReservationState
+        class ApprovedState
+        class ComputeEnvironment
+        class EnvironmentDecorator
+        class TemperatureMonitor
+        class Observer
+        class Notification
+    }
+
+    namespace Controleur {
+        class ReservationsController
+        class ResourcesController
+        class MonitorController
+        class TerminalController
+    }
+
+    namespace Vue {
+        class ReservationsPage
+        class ResourcesPage
+        class MonitorPage
+        class TerminalPage
+        class SharedUI
+    }
+
+    ReservationsPage --> ReservationsController : actions
+    ResourcesPage --> ResourcesController : actions
+    MonitorPage --> MonitorController : actions
+    TerminalPage --> TerminalController : commandes
+
+    ReservationsController --> SmartDevLabPlatform : appelle
+    ResourcesController --> SmartDevLabPlatform : appelle
+    MonitorController --> SmartDevLabPlatform : appelle
+    TerminalController --> SmartDevLabPlatform : appelle
+
+    ReservationsController ..> ReservationsPage : met a jour
+    MonitorController ..> MonitorPage : met a jour
+    SharedUI ..> ReservationsPage : en-tete commun
+
+    SmartDevLabPlatform --> User : session
+    SmartDevLabPlatform --> Reservation : reservations
+    SmartDevLabPlatform --> Resource : ressources
+    SmartDevLabPlatform --> TemperatureMonitor : moniteur
+    SmartDevLabPlatform --> ComputeEnvironment : decorateurs
+    SmartDevLabPlatform --> Notification : produit
+
+    Reservation --> ReservationState : etat
+    Reservation --> Resource : reserve
+    Reservation --> User : etudiant
+    ReservationState <|-- ApprovedState
+    Resource <|-- ComputeNode
+    Resource <|-- MobileGear
+    ComputeEnvironment <|-- EnvironmentDecorator
+    TemperatureMonitor --> Observer : notifie
+
+    note for SmartDevLabPlatform "Modele : regles metier et patrons"
+    note for ReservationsController "Controleur : lit le DOM et appelle le modele"
+    note for ReservationsPage "Vue : HTML/CSS et rendu"

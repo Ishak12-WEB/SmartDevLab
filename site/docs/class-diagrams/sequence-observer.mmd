@@ -1,0 +1,34 @@
+sequenceDiagram
+    autonumber
+    actor T as Technicien
+    participant P as MonitorPage
+    participant C as MonitorController
+    participant S as SmartDevLabPlatform
+    participant M as TemperatureMonitor
+    participant N as NotificationObserver
+    participant G as OverheatGuardObserver
+    participant H as TechnicianObserver
+    participant E as StudentObserver
+    participant L as TerminalObserver
+    participant R as Reservation
+
+    T->>P: saisit 92 C / 6 min
+    P->>C: submit
+    C->>S: setServerTemperature(1, 92, 6)
+    S->>S: isStaff() ?
+    S->>M: setTemperature(node, 92, 6)
+    M->>M: getLevel(92) = critical
+    M->>M: new TemperatureEvent(...)
+    M->>N: update(event)
+    N->>S: onNotifyStudent(event)
+    S->>R: trouve la reservation active
+    S->>S: _notifyUser(etudiant, message)
+    M->>G: update(event)
+    G->>S: onAutoStop(event)
+    S->>R: consumeHours + refundHours
+    S->>R: resource.release()
+    M->>H: update(event)
+    M->>E: update(event)
+    M->>L: update(event)
+    S-->>C: { ok, event }
+    C-->>P: feedback + re-rendu

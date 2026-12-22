@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartDevLab — Interactive Terminal</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="js/patterns/observer.js"></script>
+  <script defer src="js/patterns/factory.js"></script>
+  <script defer src="js/patterns/decorator.js"></script>
+  <script defer src="js/patterns/state.js"></script>
+  <script defer src="js/models/users.js"></script>
+  <script defer src="js/core/platform.js"></script>
+  <script defer src="js/core/shared.js"></script>
+  <script defer src="js/pages/terminal.js"></script>
+</head>
+<body>
+  <header id="app-header" class="topbar"></header>
+
+  <main class="container">
+    <section class="pattern-banner banner-terminal">
+      <h2>Interactive Terminal <span class="tag tag-terminal">CLI / REPL</span></h2>
+      <p class="muted">
+        Control all 4 patterns (Factory, State, Observer, Decorator) and fake user logins directly from the terminal.
+      </p>
+    </section>
+
+    <section class="card">
+      <div class="card-title">
+        <strong>Quick Commands</strong>
+        <button id="btn-clear" type="button" class="btn btn-sm btn-secondary">Clear</button>
+      </div>
+      <div class="row" id="quick-commands" style="margin-bottom:12px;">
+        <button type="button" class="chip" data-cmd="help">help</button>
+        <button type="button" class="chip" data-cmd="status">status</button>
+        <button type="button" class="chip" data-cmd="login sara">login sara</button>
+        <button type="button" class="chip" data-cmd="reserve 1 2 pytorch gpu">reserve 1 2 pytorch gpu</button>
+        <button type="button" class="chip" data-cmd="deploy 1">deploy 1</button>
+        <button type="button" class="chip" data-cmd="temp 1 92 6">temp 1 92 6</button>
+        <button type="button" class="chip" data-cmd="create gpu GPU-H100">create gpu GPU-H100</button>
+      </div>
+
+      <div id="terminal-output" class="terminal-output" aria-live="polite"></div>
+
+      <form id="terminal-form" class="terminal-form">
+        <span class="prompt">smartdevlab&gt;</span>
+        <input id="terminal-input" type="text" autocomplete="off" placeholder="Type a command (help, login sara, reserve 1 2 pytorch, temp 1 92 6...)" />
+        <button type="submit" class="btn btn-primary">Run</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

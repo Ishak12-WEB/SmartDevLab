@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartDevLab — Reservations (State &amp; Decorator Patterns)</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="js/patterns/observer.js"></script>
+  <script defer src="js/patterns/factory.js"></script>
+  <script defer src="js/patterns/decorator.js"></script>
+  <script defer src="js/patterns/state.js"></script>
+  <script defer src="js/models/users.js"></script>
+  <script defer src="js/core/platform.js"></script>
+  <script defer src="js/core/shared.js"></script>
+  <script defer src="js/pages/reservations.js"></script>
+</head>
+<body>
+  <header id="app-header" class="topbar"></header>
+
+  <main class="container">
+    <section class="pattern-banner banner-state">
+      <h2>
+        Reservations
+        <span class="tag tag-state">State Pattern</span>
+        <span class="tag tag-decorator">Decorator Pattern</span>
+      </h2>
+      <p class="muted">
+        <strong>State:</strong> <code>Reservation</code> moves across <code>Pending</code> &rarr; <code>Approved</code> / <code>Rejected</code> / <code>Cancelled</code>.
+        <strong>Decorator:</strong> Stack optional add-ons onto <code>ComputeEnvironment</code> to build description &amp; quota cost dynamically.
+      </p>
+    </section>
+
+    <div id="page-feedback" class="feedback"></div>
+
+    <section class="card">
+      <div class="card-title">
+        <strong>New Reservation</strong>
+        <span id="role-hint" class="muted"></span>
+      </div>
+      <form id="reserve-form">
+        <div class="row">
+          <select id="reserve-resource" style="flex:1; min-width:200px;"></select>
+          <input id="reserve-hours" type="number" min="1" max="12" value="2" style="width:80px;" title="Hours" />
+          <button type="submit" class="btn btn-accent">Reserve</button>
+        </div>
+
+        <div id="decorator-box" class="addons-box">
+          <div class="row" style="justify-content:space-between;">
+            <span class="muted"><strong>Environment Add-ons</strong> <span class="tag tag-decorator">Decorator</span></span>
+            <span id="decorator-preview" class="muted"></span>
+          </div>
+          <div class="row">
+            <label class="addon-label"><input type="checkbox" class="addon-check" value="pytorch" /> + PyTorch AI (+1h/hr)</label>
+            <label class="addon-label"><input type="checkbox" class="addon-check" value="gpu" /> + GPU Boost (+2h/hr)</label>
+            <label class="addon-label"><input type="checkbox" class="addon-check" value="backup" /> + Auto-Backup (+1h/hr)</label>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="card-title"><strong>Reservation Lifecycle</strong></div>
+      <div id="reservations-list" class="stack"></div>
+    </section>
+  </main>
+</body>
+</html>

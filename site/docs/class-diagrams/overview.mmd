@@ -1,0 +1,67 @@
+﻿classDiagram
+    direction LR
+
+    class SmartDevLabPlatform {
+        +Array users
+        +Array resources
+        +Array reservations
+        +User activeUser
+        +ResourceAvailabilityMonitor resourceMonitor
+        +loginAs(userId)
+        +reserve(resourceId, hours, addons)
+        +deployCompute(reservationId)
+        +_announceResourceFree(resource, releasedBy, reason)
+        +cancelReservation(reservationId)
+        +createResource(type, name, detail)
+        +unblockAndAddQuota(studentId, hours)
+    }
+
+    class User {
+        +number id
+        +string name
+        +string role
+    }
+
+    class Reservation {
+        +number id
+        +number totalCost
+        +ReservationState state
+        +process()
+        +cancel()
+    }
+
+    class Resource {
+        +number id
+        +string name
+        +boolean available
+        +isAvailable()
+        +use()
+        +release()
+    }
+
+    class ResourceFactory {
+        +createResource(config)
+    }
+
+    class ResourceAvailabilityMonitor {
+        +attach(observer)
+        +publish(resource, releasedBy, reason)
+    }
+
+    class ComputeEnvironment {
+        +getDescription()
+        +getCostPerHour()
+    }
+
+    User <|-- Student
+    User <|-- Technician
+    User <|-- Administrator
+
+    SmartDevLabPlatform --> User : activeUser
+    SmartDevLabPlatform --> Resource : ressources
+    SmartDevLabPlatform --> Reservation : reservations
+    SmartDevLabPlatform --> ResourceFactory : fabrique
+    SmartDevLabPlatform --> ResourceAvailabilityMonitor : notifie les etudiants
+    SmartDevLabPlatform --> ComputeEnvironment : decorateurs
+    Reservation --> Resource : reserve
+    Reservation --> User : etudiant

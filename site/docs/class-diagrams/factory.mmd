@@ -1,0 +1,62 @@
+classDiagram
+    direction TB
+
+    class Resource {
+        +number id
+        +string name
+        +string category
+        +boolean available
+        +boolean inMaintenance
+        +isAvailable() boolean
+        +use() string
+        +release() void
+    }
+
+    class ComputeNode {
+        +string specs
+        +number temperature
+        +number overheatMinutes
+        +string sshAccess
+        +use() string
+        +release() void
+    }
+
+    class MobileGear {
+        +string lockerId
+        +boolean lockerLocked
+        +use() string
+        +release() void
+    }
+
+    class ResourceFactory {
+        +createResource(config) Resource
+    }
+
+    class ComputeFactory {
+        +createResource(config) ComputeNode
+    }
+
+    class MobileFactory {
+        +createResource(config) MobileGear
+    }
+
+    class SmartDevLabPlatform {
+        +ComputeFactory computeFactory
+        +MobileFactory mobileFactory
+        +createResource(type, name, detail)
+        +_createResourceObject(type, name, detail)
+    }
+
+    Resource <|-- ComputeNode
+    Resource <|-- MobileGear
+
+    ResourceFactory <|-- ComputeFactory
+    ResourceFactory <|-- MobileFactory
+
+    ComputeFactory ..> ComputeNode : cree
+    MobileFactory ..> MobileGear : cree
+
+    SmartDevLabPlatform --> ResourceFactory : utilise
+    SmartDevLabPlatform --> Resource : gere
+
+    note for ResourceFactory "Le client ne connait que createResource(config)"

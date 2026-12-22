@@ -1,0 +1,58 @@
+classDiagram
+    direction TB
+
+    class ReservationState {
+        +string name
+        +string code
+        +handle(reservation) Result
+        +approve(reservation) Result
+        +cancel(reservation) Result
+    }
+
+    class PendingState {
+        +handle(reservation) Result
+        +approve(reservation) Result
+        +cancel(reservation) Result
+    }
+
+    class ApprovedState {
+        +handle(reservation) Result
+        +cancel(reservation) Result
+    }
+
+    class RejectedState {
+        +string reason
+        +handle(reservation) Result
+    }
+
+    class CancelledState {
+        +handle(reservation) Result
+    }
+
+    class Reservation {
+        +number id
+        +Student student
+        +Resource resource
+        +number hours
+        +Array addons
+        +string environmentDesc
+        +number totalCost
+        +ReservationState state
+        +string qrCode
+        +boolean active
+        +boolean completed
+        +setState(newState) void
+        +process() Result
+        +cancel() Result
+    }
+
+    ReservationState <|-- PendingState
+    ReservationState <|-- ApprovedState
+    ReservationState <|-- RejectedState
+    ReservationState <|-- CancelledState
+
+    Reservation --> ReservationState : state
+    ReservationState ..> Reservation : handle(this)
+
+    note for PendingState "Regles : bloque ? disponible ? quota ? puis Approved ou Rejected"
+    note for ApprovedState "cancel() rembourse le quota et libere la ressource"

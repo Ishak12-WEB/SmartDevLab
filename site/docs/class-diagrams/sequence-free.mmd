@@ -1,0 +1,21 @@
+sequenceDiagram
+    autonumber
+    actor E as Etudiant (Amine)
+    participant C as ReservationsController
+    participant S as SmartDevLabPlatform
+    participant M as ResourceAvailabilityMonitor
+    participant O as AvailableResourceObserver
+    participant U as Tous les etudiants
+
+    E->>C: clique "Return gear"
+    C->>S: returnGear(1, false)
+    S->>S: ownsReservation() ? loan actif ?
+    S->>S: consumeHours(totalCost)
+    S->>S: resource.release()
+    S->>M: publish(resource, "Amine", "returned")
+    M->>O: update(ResourceEvent)
+    O->>S: onResourceFree(event)
+    S->>U: _notifyAllStudents(message)
+    Note over U: Amine, Sara, Youssef<br/>"VR Headset Quest 3 is now FREE"
+    S-->>C: { ok, message }
+    C-->>E: "returned on time. Locker closed."

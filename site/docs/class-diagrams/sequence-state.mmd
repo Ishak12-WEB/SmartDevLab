@@ -1,0 +1,27 @@
+sequenceDiagram
+    autonumber
+    actor E as Etudiant
+    participant P as ReservationsPage
+    participant C as ReservationsController
+    participant S as SmartDevLabPlatform
+    participant R as Reservation
+    participant St as PendingState
+    participant Ap as ApprovedState
+    participant U as Student
+
+    E->>P: 2h + PyTorch + GPU
+    P->>C: submit
+    C->>S: reserve(1, 2, addons)
+    S->>S: buildDecoratedEnvironment -> 4h/h
+    S->>S: totalCost = 2 x 4 = 8
+    S->>R: new Reservation(...)
+    S->>R: process()
+    R->>St: handle(this)
+    St->>St: bloque ? disponible ? quota ?
+    St->>U: freezeHours(8)
+    St->>R: setState(ApprovedState)
+    St-->>R: { ok: true }
+    R-->>S: resultat
+    S->>S: _notifyUser(etudiant, ...)
+    S-->>C: { ok, reservation }
+    C-->>P: message + re-rendu

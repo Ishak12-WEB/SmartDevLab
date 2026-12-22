@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartDevLab — Server Temperature Monitor (Observer Pattern)</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="js/patterns/observer.js"></script>
+  <script defer src="js/patterns/factory.js"></script>
+  <script defer src="js/patterns/decorator.js"></script>
+  <script defer src="js/patterns/state.js"></script>
+  <script defer src="js/models/users.js"></script>
+  <script defer src="js/core/platform.js"></script>
+  <script defer src="js/core/shared.js"></script>
+  <script defer src="js/pages/monitor.js"></script>
+</head>
+<body>
+  <header id="app-header" class="topbar"></header>
+
+  <main class="container">
+    <section class="pattern-banner banner-observer">
+      <h2>Server Temperature Monitor <span class="tag tag-observer">Observer Pattern</span></h2>
+      <p class="muted">
+        <code>TemperatureMonitor</code> (Subject) broadcasts readings to 4 Observers:
+        <code>OverheatGuardObserver</code> (&ge;85&deg;C &gt;5 min stops job), <code>TechnicianObserver</code>, <code>StudentObserver</code>, and <code>TerminalObserver</code>.
+      </p>
+    </section>
+
+    <div id="page-feedback" class="feedback"></div>
+
+    <section class="card">
+      <div class="card-title"><strong>Compute Nodes Telemetry</strong></div>
+      <div id="nodes-list" class="stack"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-title"><strong>Live Observer Notifications</strong></div>
+      <div id="observer-feed" class="stack"></div>
+    </section>
+  </main>
+</body>
+</html>
